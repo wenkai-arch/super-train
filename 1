@@ -1,0 +1,24 @@
+from azure.identity import DefaultAzureCredential
+from openai import AzureOpenAI
+
+# This automatically uses managed identity
+credential = DefaultAzureCredential()
+
+token = credential.get_token(
+    "https://cognitiveservices.azure.com/.default"
+)
+
+client = AzureOpenAI(
+    azure_endpoint="https://YOUR-RESOURCE.openai.azure.com/",
+    api_version="2024-02-15-preview",
+    azure_ad_token=token.token
+)
+
+response = client.chat.completions.create(
+    model="my-gpt",  # deployment name
+    messages=[
+        {"role": "user", "content": "Hello from managed identity!"}
+    ]
+)
+
+print(response.choices[0].message.content)
